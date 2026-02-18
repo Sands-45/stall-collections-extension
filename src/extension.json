@@ -1,0 +1,17 @@
+{
+  "$schema": "https://extensions.stallpos.com/schema/v1/schema.json",
+  "id": "collections",
+  "name": "Collections",
+  "description": "Extension for browsing product collections",
+  "keywords": ["collections", "catalog", "products"],
+  "icon": "/assets/icon.png",
+  "version": "0.0.1",
+  "authors": ["Stall"],
+  "repo": "https://github.com/stall/collections",
+  "homepage": "https://github.com/stallpos/collections",
+  "entrypoint": {
+    "id": "collections",
+    "type": "lookup"
+  },
+  "offline_ready": true
+}
