@@ -30,16 +30,6 @@ export const LOOK_UP: ExtensionLookupGroup[] = [
     },
     actions: [
       {
-        id: "create-collection",
-        label: "Create Collection",
-        close_on_complete: true,
-        reopen_on_return: true,
-        always_show: true,
-        run: ({ helpers }) => {
-          helpers.navigate("/extensions/collections/manage-collection");
-        },
-      },
-      {
         id: "view-collection",
         label: "View Collection",
         close_on_complete: true,
@@ -59,16 +49,6 @@ export const LOOK_UP: ExtensionLookupGroup[] = [
           helpers.navigate(
             `${to_page_path("/extensions/collections/view-collection", item)}&tab=products`,
           );
-        },
-      },
-      {
-        id: "edit-collection",
-        label: "Edit Collection",
-        close_on_complete: true,
-        reopen_on_return: true,
-        run: ({ item, helpers }) => {
-          if (!item?.id) return;
-          helpers.navigate(`/extensions/collections/manage-collection?id=${item.id}`);
         },
       },
     ],

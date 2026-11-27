@@ -1,18 +1,21 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { useLiveQuery } from "dexie-react-hooks";
-import { local_db } from "@use-stall/core";
+import { db, session, useLiveQuery } from "@use-stall/host";
 import type {
   RuntimeProps,
   UnifiedCategoryType,
   UnifiedCollectionType,
+  UnifiedInventoryItemType,
   UnifiedProductType,
+  UnifiedVariantsType,
 } from "@use-stall/types";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   capitalize_words,
   format_currency,
+  product_price,
   safe_to_string,
+  sum_stock,
   to_string_array,
 } from "./utils";
 
@@ -43,7 +46,7 @@ const ViewCollectionPage = ({ base_currency }: RuntimeProps) => {
   }, [tab_query]);
 
   const collection = useLiveQuery(
-    () => local_db.collections.get(collection_id as never),
+    () => db.collections.get(collection_id),
     [collection_id],
   ) as UnifiedCollectionType | undefined;
 
@@ -55,13 +58,13 @@ const ViewCollectionPage = ({ base_currency }: RuntimeProps) => {
   const linked_products = useLiveQuery(
     async () => {
       if (linked_product_ids.length > 0) {
-        return (await local_db.products
+        return (await db.products
           .where("id")
-          .anyOf(linked_product_ids as never[])
+          .anyOf(linked_product_ids)
           .toArray()) as UnifiedProductType[];
       }
 
-      const all_products = (await local_db.products.toArray()) as UnifiedProductType[];
+      const all_products = (await db.products.toArray()) as UnifiedProductType[];
       return all_products.filter((product) =>
         to_string_array(product.collections).includes(collection_id),
       );
@@ -69,6 +72,29 @@ const ViewCollectionPage = ({ base_currency }: RuntimeProps) => {
     [collection_id, linked_product_ids.join(",")],
     [],
   ) as UnifiedProductType[];
+
+  const product_ids = linked_products.map((product) => product.id);
+
+  const variants = useLiveQuery(
+    () => {
+      if (!product_ids.length) return Promise.resolve([]);
+      return db.variants.where("product_id").anyOf(product_ids).toArray();
+    },
+    [product_ids.join(",")],
+    [],
+  ) as UnifiedVariantsType[];
+
+  const levels = useLiveQuery(
+    () => {
+      if (!product_ids.length) return Promise.resolve([]);
+      return db.inventory_levels.where("product_id").anyOf(product_ids).toArray();
+    },
+    [product_ids.join(",")],
+    [],
+  ) as UnifiedInventoryItemType[];
+
+  const location = session.location()?.id ?? "";
+  const currency = session.currency() || base_currency || "USD";
 
   const linked_category_ids = React.useMemo(
     () => to_string_array(collection?.linked_categories),
@@ -78,9 +104,9 @@ const ViewCollectionPage = ({ base_currency }: RuntimeProps) => {
   const linked_categories = useLiveQuery(
     async () => {
       if (!linked_category_ids.length) return [];
-      return (await local_db.categories
+      return (await db.categories
         .where("id")
-        .anyOf(linked_category_ids as never[])
+        .anyOf(linked_category_ids)
         .toArray()) as UnifiedCategoryType[];
     },
     [linked_category_ids.join(",")],
@@ -213,7 +239,7 @@ const ViewCollectionPage = ({ base_currency }: RuntimeProps) => {
                 </div>
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-muted-foreground">Last Updated</span>
-                  <span className="font-medium">{safe_to_string(collection.lastUpdatedAt)}</span>
+                  <span className="font-medium">{safe_to_string(collection.updated_at)}</span>
                 </div>
               </div>
             )}
@@ -230,8 +256,11 @@ const ViewCollectionPage = ({ base_currency }: RuntimeProps) => {
                         <p className="font-semibold break-words">{product.title}</p>
                         <p className="text-xs text-muted-foreground">
                           {format_currency(
-                            product.price,
-                            product.price_currency || base_currency || "USD",
+                            product_price(
+                              variants.filter((variant) => variant.product_id === product.id),
+                              location,
+                            )?.price,
+                            currency,
                           )}
                         </p>
                       </div>
@@ -240,7 +269,7 @@ const ViewCollectionPage = ({ base_currency }: RuntimeProps) => {
                         <span>Brand: {safe_to_string(product.brand)}</span>
                         <span>Type: {capitalize_words(product.type)}</span>
                         <span>Status: {capitalize_words(product.status)}</span>
-                        <span>In Stock: {safe_to_string(product.in_stock)}</span>
+                        <span>In Stock: {sum_stock(levels.filter((level) => level.product_id === product.id))}</span>
                       </div>
 
                       <div className="mt-3">
