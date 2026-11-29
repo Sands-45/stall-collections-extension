@@ -1,18 +1,27 @@
 {
-  "$schema": "https://extensions.stallpos.com/schema/v2/schema.json",
   "id": "collections",
   "name": "Collections",
   "description": "Extension for browsing product collections",
-  "keywords": ["collections", "catalog", "products"],
+  "keywords": [
+    "collections",
+    "catalog",
+    "products"
+  ],
   "icon": "/assets/icon.png",
-  "version": "0.0.2",
-  "authors": ["Stall"],
-  "repo": "https://github.com/stall/collections",
-  "homepage": "https://github.com/stallpos/collections",
+  "version": "0.0.3",
+  "authors": [
+    "Stall"
+  ],
   "entrypoint": {
     "id": "collections",
     "type": "lookup"
   },
-  "scopes": ["collections", "products", "categories", "variants", "inventory"],
-  "offline_ready": true
+  "scopes": [
+    "collections",
+    "products",
+    "categories",
+    "variants",
+    "inventory"
+  ],
+  "widgets": []
 }
