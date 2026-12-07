@@ -25,7 +25,7 @@ This extension provides collection lookup, collection details, and collection cr
 ## Commands
 ```bash
 bun install
-bun run test
 bun run dev
+bun run check
 bun run build
 ```
